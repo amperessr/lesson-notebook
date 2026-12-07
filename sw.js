@@ -1,7 +1,7 @@
 // Service Worker:讓 App 沒有網路也能開啟。
 // 策略:有網路時優先抓最新版(改版後使用者馬上看得到),網路慢或離線時改用快取。
 
-const CACHE = 'lesson-notebook-v1';
+const CACHE = 'lesson-notebook-v2';
 
 const SHELL = [
   './',

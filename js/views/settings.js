@@ -63,8 +63,7 @@ export function settingsView() {
   const installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
   return h('section', { class: 'view page' },
-    h('header', { class: 'page-head' }, h('div', {}, h('span', { class: 'eyebrow' }, '教課紀錄'), h('h1', {}, '設定'))),
-    h('div', { class: 'strings', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => h('i'))),
+    h('header', { class: 'page-head' }, h('div', {}, h('span', { class: 'eyebrow' }, 'SETTINGS · 教課紀錄'), h('h1', {}, '設定'))),
 
     h('section', { class: 'block' },
       h('div', { class: 'block-head' }, h('h2', {}, '備份')),

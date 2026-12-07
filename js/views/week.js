@@ -72,8 +72,13 @@ export function weekView() {
 
   const head = h('header', { class: 'week-head' },
     h('div', { class: 'week-title' },
-      h('span', { class: 'eyebrow' }, `${D.parseISO(dates[0]).getFullYear()} · 週課表`),
-      h('h1', {}, h('span', { class: 'num' }, D.fmtMD(dates[0])), h('i', {}, '—'), h('span', { class: 'num' }, D.fmtMD(dates[6]))),
+      h('span', { class: 'eyebrow' }, `WEEK ${D.isoWeek(dates[0])} · ${D.parseISO(dates[3]).getFullYear()}`),
+      // 同一個月只寫一次月份(12/7 — 13),跨月才完整寫出(12/28 — 1/3)
+      h('h1', {},
+        h('span', { class: 'num' }, D.fmtMD(dates[0])),
+        h('i', {}, '—'),
+        h('span', { class: 'num' }, D.monthOf(dates[0]) === D.monthOf(dates[6]) ? D.parseISO(dates[6]).getDate() : D.fmtMD(dates[6])),
+      ),
     ),
     h('div', { class: 'week-nav' },
       h('button', { class: 'icon-btn', type: 'button', 'aria-label': '上一週', onclick: () => go(-1) }, icon('prev')),
@@ -153,7 +158,6 @@ export function weekView() {
 
   return h('section', { class: 'view week' },
     head,
-    h('div', { class: 'strings', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => h('i'))),
     summary,
     h('div', { class: 'cal', style: { '--hours': hours } },
       dayHeads,

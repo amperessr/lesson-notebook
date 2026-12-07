@@ -88,3 +88,11 @@ export function tenureText(startYm, nowYm) {
   if (!years && !months) return '未滿 1 個月';
   return [years ? `${years} 年` : '', months ? `${months} 個月` : ''].filter(Boolean).join(' ');
 }
+
+/** ISO 週次(每年第幾週,週一為一週的開始) */
+export function isoWeek(iso) {
+  const thu = parseISO(addDays(weekStart(iso), 3));
+  const jan4 = `${thu.getFullYear()}-01-04`;
+  const firstThu = parseISO(addDays(weekStart(jan4), 3));
+  return 1 + Math.round((thu - firstThu) / (7 * 86400000));
+}

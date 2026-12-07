@@ -42,10 +42,9 @@ export function studentsView() {
 
   return h('section', { class: 'view page' },
     h('header', { class: 'page-head' },
-      h('div', {}, h('span', { class: 'eyebrow' }, `${current.length} 位學生`), h('h1', {}, '學生檔案')),
+      h('div', {}, h('span', { class: 'eyebrow' }, `STUDENTS · ${current.length} 位學生`), h('h1', {}, '學生檔案')),
       h('button', { class: 'btn primary', type: 'button', onclick: () => studentFormSheet() }, icon('plus'), '新增'),
     ),
-    h('div', { class: 'strings', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => h('i'))),
     current.length
       ? h('div', { class: 'stack' }, current.map(card))
       : h('div', { class: 'empty' },
@@ -128,12 +127,11 @@ export function studentView(id) {
     h('a', { class: 'back', href: '#/students' }, icon('back'), '學生檔案'),
     h('header', { class: 'page-head' },
       h('div', {},
-        h('span', { class: 'eyebrow' }, s.archived ? '已封存' : '學生檔案'),
+        h('span', { class: 'eyebrow' }, s.archived ? 'ARCHIVED · 已封存' : 'STUDENT · 學生檔案'),
         h('h1', {}, s.name),
       ),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => studentFormSheet(s) }, '編輯'),
     ),
-    h('div', { class: 'strings', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => h('i'))),
 
     h('dl', { class: 'facts' },
       fact('第一次上課', s.firstLesson ? h('span', { class: 'num' }, D.fmtYMD(s.firstLesson)) : ''),
