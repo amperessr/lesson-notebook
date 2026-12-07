@@ -2,7 +2,7 @@
 
 import { h, openSheet, closeSheet, confirmDialog, toast, field, bind, seg, navigate, autosize } from '../ui.js';
 import { getState, actions } from '../store.js';
-import { findStudent, lastNextFor } from '../logic.js';
+import { findStudent, lastNextFor, slotText } from '../logic.js';
 import * as D from '../dates.js';
 
 const STATUS = [
@@ -20,6 +20,7 @@ export function lessonSheet(occ) {
     content: occ.content || '', next: occ.next || '', fee: occ.fee ?? stu?.fee ?? 0,
   };
   const prev = lastNextFor(state, occ);
+  const slot = occ.slotId ? state.slots.find((x) => x.id === occ.slotId) : null;
 
   openSheet(stu ? stu.name : '課程', (close) => {
     const save = (e) => {
@@ -30,17 +31,33 @@ export function lessonSheet(occ) {
       close();
       toast('已儲存');
     };
-    const remove = async () => {
-      const fixed = !!occ.slotId;
+    // 排錯時:刪除這一堂(固定時段的其他週不受影響)
+    const removeOne = async () => {
       const ok = await confirmDialog({
-        title: fixed ? '清除這堂課的紀錄?' : '刪除這堂課?',
-        body: fixed ? '出席與內容會清空,課表上恢復成固定時段的原始時間。' : '這堂單次課程會從課表上移除。',
-        okLabel: fixed ? '清除' : '刪除',
+        title: '刪除這一堂?',
+        body: slot
+          ? `${D.fmtDateLong(occ.date)} 這一堂會從課表上移除,出席與內容紀錄也會一併刪除。其他週的固定課不受影響。`
+          : '這堂課會從課表上移除,出席與內容紀錄也會一併刪除。',
+        okLabel: '刪除這一堂',
         danger: true,
       });
       if (!ok) return;
-      actions.deleteLesson(occ.id);
+      actions.removeOccurrence(occ);
       close();
+      toast('已刪除這一堂');
+    };
+    // 排錯時:把整個每週固定時段拿掉
+    const removeSlot = async () => {
+      const ok = await confirmDialog({
+        title: '刪除整個每週固定時段?',
+        body: `${stu ? stu.name : ''} ${slotText(slot)} 會從每一週的課表上移除。已經登記到課或請假、或寫過內容的課會保留下來,其餘全部刪除。`,
+        okLabel: '刪除固定時段',
+        danger: true,
+      });
+      if (!ok) return;
+      actions.deleteSlot(slot.id);
+      close();
+      toast('已刪除每週固定時段');
     };
 
     return h('form', { class: 'form', onsubmit: save },
@@ -77,7 +94,10 @@ export function lessonSheet(occ) {
       h('button', { class: 'btn primary block', type: 'submit' }, '儲存'),
       h('div', { class: 'sheet-links' },
         stu && h('button', { class: 'link', type: 'button', onclick: () => closeSheet().then(() => navigate(`#/student/${stu.id}`)) }, '查看學生檔案'),
-        !occ.virtual && h('button', { class: 'link danger', type: 'button', onclick: remove }, occ.slotId ? '清除紀錄' : '刪除這堂課'),
+        h('button', { class: 'link danger', type: 'button', onclick: removeOne }, '刪除這一堂'),
+      ),
+      slot && h('div', { class: 'sheet-links end' },
+        h('button', { class: 'link danger', type: 'button', onclick: removeSlot }, '排錯了?刪除整個每週固定時段'),
       ),
     );
   });

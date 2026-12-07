@@ -241,6 +241,67 @@ h1 {
 .dot.amber { color: var(--coral); }
 .dot.rose { color: var(--coral); font-weight: 700; }
 
+/* 週/月 切換 */
+.mode { flex: none; display: flex; padding: 3px; border-radius: 10px; background: var(--surface); }
+.mode-btn { min-width: 38px; height: 34px; border-radius: 8px; font-size: 13.5px; color: var(--muted); transition: background .15s, color .15s; }
+.mode-btn.on { background: var(--text); color: var(--on-lime); font-weight: 900; }
+.week-summary p { flex: 1; min-width: 0; }
+
+/* 月曆 */
+.mcal { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mcal-wd {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 2px 0 7px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.mcal-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+}
+.mday {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  padding: 5px 2px 2px;
+  overflow: hidden;
+  text-align: left;
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+}
+.mday:nth-child(7n) { border-right: 0; }
+.mday:active { background: var(--surface); }
+.mday.out { opacity: .32; }
+.mday.today { background: linear-gradient(rgba(200, 245, 96, .13), rgba(200, 245, 96, .02)); }
+.mday-num { padding-left: 3px; font-size: 13px; font-weight: 800; line-height: 1.25; }
+.mday.today .mday-num { color: var(--lime); }
+.mpill {
+  flex: none;
+  padding: 0 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.mpill.st-attended { border-color: var(--lime); background: var(--lime); color: var(--on-lime); }
+.mpill.st-leave { border: 1px dashed var(--coral); background: transparent; color: var(--coral); }
+.mpill.st-cancelled { border-style: dashed; background: transparent; color: var(--faint); text-decoration: line-through; }
+.mpill.overdue { border-color: var(--coral); }
+.mmore { padding-left: 3px; font-size: 10px; line-height: 1.2; color: var(--muted); }
+
 .cal {
   --gutter: 26px;
   flex: 1;
@@ -757,6 +818,7 @@ textarea.notes {
 }
 .sheet-sub { margin-bottom: -2px; font-size: 14.5px; color: var(--muted); }
 .sheet-links { display: flex; justify-content: space-between; gap: 8px; margin-top: -6px; }
+.sheet-links.end { justify-content: flex-end; margin-top: -18px; }
 
 /* ---------- 確認視窗 / 提示 ---------- */
 

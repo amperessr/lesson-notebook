@@ -40,7 +40,8 @@ export function activeSlots(state, studentId, todayIso) {
 /** 某一天所有的課:已有紀錄的 + 固定時段自動帶出的(virtual) */
 export function occurrencesOn(state, date) {
   const wd = weekdayOf(date);
-  const out = state.lessons.filter((l) => l.date === date).map((l) => ({ ...l, virtual: false }));
+  // 'skipped' = 這一堂被刪除了(只佔住固定時段的那一天,不顯示也不列入統計)
+  const out = state.lessons.filter((l) => l.date === date && l.status !== 'skipped').map((l) => ({ ...l, virtual: false }));
   const replaced = new Set(
     state.lessons.filter((l) => l.slotId && l.slotDate === date).map((l) => l.slotId),
   );
@@ -73,7 +74,7 @@ export function lastNextFor(state, occ) {
   let best = null;
   for (const l of state.lessons) {
     if (l.studentId !== occ.studentId || l.id === occ.id) continue;
-    if (!l.next || !l.next.trim()) continue;
+    if (l.status === 'skipped' || !l.next || !l.next.trim()) continue;
     const before = l.date < occ.date || (l.date === occ.date && l.start < occ.start);
     if (!before) continue;
     if (!best || byTime(l, best) > 0) best = l;
@@ -82,7 +83,7 @@ export function lastNextFor(state, occ) {
 }
 
 export function studentHistory(state, studentId) {
-  return state.lessons.filter((l) => l.studentId === studentId).sort((a, b) => byTime(b, a));
+  return state.lessons.filter((l) => l.studentId === studentId && l.status !== 'skipped').sort((a, b) => byTime(b, a));
 }
 
 export function studentTotals(state, studentId) {

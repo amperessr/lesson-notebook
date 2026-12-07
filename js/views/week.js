@@ -41,7 +41,94 @@ function layout(list) {
   return out;
 }
 
+// 課表有兩種檢視:週(時間格)與月(月曆)
+let mode = 'week';
+let monthCursor = D.monthOf(D.today());
+
+const modeToggle = () => h('div', { class: 'mode', role: 'group', 'aria-label': '檢視方式' },
+  [['week', '週'], ['month', '月']].map(([m, label]) => h('button', {
+    type: 'button',
+    class: `mode-btn${mode === m ? ' on' : ''}`,
+    'aria-pressed': String(mode === m),
+    onclick: () => {
+      if (mode === m) return;
+      if (m === 'month') monthCursor = D.monthOf(D.addDays(cursor, 3)); // 切到目前這一週所在的月份
+      mode = m;
+      bus.render();
+    },
+  }, label)));
+
 export function weekView() {
+  return mode === 'month' ? monthGrid() : weekGrid();
+}
+
+function monthGrid() {
+  const state = getState();
+  const t = D.today();
+  const nowM = D.toMin(D.nowHM());
+  const first = `${monthCursor}-01`;
+  const rows = Math.ceil((D.weekdayOf(first) + D.monthDates(monthCursor).length) / 7);
+  const dates = Array.from({ length: rows * 7 }, (_, i) => D.addDays(D.weekStart(first), i));
+  const byDate = new Map(dates.map((d) => [d, occurrencesOn(state, d)]));
+  const all = dates.filter((d) => D.monthOf(d) === monthCursor).flatMap((d) => byDate.get(d));
+
+  const isOverdue = (o) => o.status === 'pending' && (o.date < t || (o.date === t && D.toMin(o.end) <= nowM));
+  const count = (st) => all.filter((o) => o.status === st).length;
+  const overdue = all.filter(isOverdue).length;
+  const active = all.length - count('cancelled');
+  const [year, month] = monthCursor.split('-').map(Number);
+  const go = (n) => { monthCursor = D.addMonths(monthCursor, n); bus.render(); };
+  const MAX = rows > 5 ? 3 : 4; // 每格最多列出幾堂,其餘以「+N」表示(六列的月份格子較矮)
+
+  return h('section', { class: 'view week' },
+    h('header', { class: 'week-head' },
+      h('div', { class: 'week-title' },
+        h('span', { class: 'eyebrow' }, `MONTH · ${year}`),
+        h('h1', {}, h('span', { class: 'num' }, month), '月'),
+      ),
+      h('div', { class: 'week-nav' },
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': '上個月', onclick: () => go(-1) }, icon('prev')),
+        h('button', { class: `chip-btn${monthCursor === D.monthOf(t) ? ' on' : ''}`, type: 'button', onclick: () => { monthCursor = D.monthOf(D.today()); bus.render(); } }, '本月'),
+        h('button', { class: 'icon-btn', type: 'button', 'aria-label': '下個月', onclick: () => go(1) }, icon('next')),
+      ),
+    ),
+    h('div', { class: 'week-summary' },
+      modeToggle(),
+      h('p', {},
+        active
+          ? [
+            h('span', {}, `共 ${active} 堂`),
+            h('span', { class: 'dot pine' }, `到課 ${count('attended')}`),
+            h('span', { class: 'dot amber' }, `請假 ${count('leave')}`),
+            overdue ? h('span', { class: 'dot rose' }, `待登記 ${overdue}`) : null,
+          ]
+          : h('span', {}, '這個月沒有排課'),
+      ),
+      h('button', { class: 'btn primary add', type: 'button', onclick: () => addLessonSheet({ date: D.monthOf(t) === monthCursor ? t : first }) }, icon('plus'), '排課'),
+    ),
+    h('div', { class: 'mcal' },
+      h('div', { class: 'mcal-wd' }, D.WD.map((w) => h('span', {}, w))),
+      h('div', { class: 'mcal-grid', style: { '--rows': rows } },
+        dates.map((d) => {
+          const list = byDate.get(d);
+          return h('button', {
+            type: 'button',
+            class: `mday${D.monthOf(d) !== monthCursor ? ' out' : ''}${d === t ? ' today' : ''}`,
+            'aria-label': `${D.fmtDateLong(d)},${list.length ? `${list.length} 堂課` : '沒有課'},查看這一週`,
+            // 點某一天 → 切回週檢視,看那一週的詳細時間並登記
+            onclick: () => { cursor = D.weekStart(d); mode = 'week'; bus.render(); },
+          },
+            h('span', { class: 'mday-num num' }, D.parseISO(d).getDate()),
+            list.slice(0, MAX).map((o) => h('span', { class: `mpill st-${o.status}${isOverdue(o) ? ' overdue' : ''}` }, studentName(state, o.studentId))),
+            list.length > MAX ? h('span', { class: 'mmore' }, `+${list.length - MAX}`) : null,
+          );
+        }),
+      ),
+    ),
+  );
+}
+
+function weekGrid() {
   const state = getState();
   const t = D.today();
   const nowM = D.toMin(D.nowHM());
@@ -88,6 +175,7 @@ export function weekView() {
   );
 
   const summary = h('div', { class: 'week-summary' },
+    modeToggle(),
     h('p', {},
       active
         ? [

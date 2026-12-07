@@ -127,6 +127,31 @@ export const actions = {
     commit();
   },
 
+  /** 刪除一堂課。固定時段的某一週:留下一筆 'skipped' 佔位,那一天就不會再自動帶出 */
+  removeOccurrence(occ) {
+    if (!occ.slotId) {
+      state.lessons = state.lessons.filter((l) => l.id !== occ.id);
+    } else if (occ.virtual) {
+      state.lessons.push({
+        id: uid(), studentId: occ.studentId, date: occ.date, start: occ.start, end: occ.end,
+        status: 'skipped', content: '', next: '', fee: 0, slotId: occ.slotId, slotDate: occ.slotDate,
+      });
+    } else {
+      const l = state.lessons.find((x) => x.id === occ.id);
+      if (l) Object.assign(l, { status: 'skipped', content: '', next: '', fee: 0 });
+    }
+    commit();
+  },
+
+  /** 刪除整個每週固定時段(排錯時用)。有實際紀錄的課保留成單次課程,其餘一併清掉 */
+  deleteSlot(id) {
+    state.slots = state.slots.filter((s) => s.id !== id);
+    const hasRecord = (l) => l.status === 'attended' || l.status === 'leave' || (l.content || '').trim() || (l.next || '').trim();
+    state.lessons = state.lessons.filter((l) => l.slotId !== id || (l.status !== 'skipped' && hasRecord(l)));
+    for (const l of state.lessons) if (l.slotId === id) { l.slotId = null; l.slotDate = null; }
+    commit();
+  },
+
   deleteLesson(id) {
     state.lessons = state.lessons.filter((l) => l.id !== id);
     commit();
