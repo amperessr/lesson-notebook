@@ -1,0 +1,17 @@
+{
+  "name": "教課紀錄",
+  "short_name": "教課紀錄",
+  "description": "音樂老師的教課筆記:週課表、學生檔案、到課率與每月收入。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2EADA",
+  "theme_color": "#F2EADA",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
