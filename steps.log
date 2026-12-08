@@ -1,0 +1,22 @@
+Performing Streamed Install
+Success
+Starting: Intent { cmp=io.github.amperessr.lessonnotebook/.MainActivity }
+info {"native":true,"platform":"android","core":"object","sw":false,"safeTop":"0px","insetTop":"0px","insetBottom":"0px","fonts":["Bricolage Grotesque","Noto Sans TC"],"ua":"Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36"}
+PASS  App 以原生模式執行  →  android
+PASS  Capacitor 核心程式已載入
+PASS  沒有註冊離線快取(安裝版不需要)
+PASS  狀態列與底部橫條的留邊方式  →  網頁內量到 上 0px / 下 0px
+PASS  開啟新增學生表單
+PASS  學生資料有存進手機  →  測試學生:800
+PASS  開啟排課表單
+PASS  課表上出現這堂課並可點開
+PASS  返回鍵先關掉面板,不會直接離開 App  →  {"sheet":false,"hash":"#/week"} io.github.amperessr.lessonnotebook/.MainActivity
+PASS  返回鍵從學生檔案一層一層回到課表  →  #/students → #/week
+PASS  設定頁沒有「加到手機主畫面」說明
+PASS  點擊匯出備份檔
+PASS  跳出系統分享選單  →  com.android.intentresolver/.ChooserActivityLauncher
+PASS  備份檔有寫出來  →  WebView 教課紀錄備份-2026-12-08.json
+PASS  關掉分享選單後回到 App  →  io.github.amperessr.lessonnotebook/.MainActivity
+PASS  關掉再開,資料還在  →  1 位學生 / 1 個固定時段
+PASS  在首頁按返回鍵會離開 App  →  com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+    versionName=124.0.6367.219

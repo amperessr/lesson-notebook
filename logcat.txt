@@ -1,0 +1,49 @@
+--------- beginning of main
+12-08 06:10:17.597  2666  2666 D Capacitor: Starting BridgeActivity
+12-08 06:10:17.640  2666  2666 D Capacitor: Registering plugin instance: CapacitorCookies
+12-08 06:10:17.649  2666  2666 D Capacitor: Registering plugin instance: WebView
+12-08 06:10:17.658  2666  2666 D Capacitor: Registering plugin instance: CapacitorHttp
+12-08 06:10:17.664  2666  2666 D Capacitor: Registering plugin instance: SystemBars
+12-08 06:10:17.665  2666  2666 D Capacitor: Registering plugin instance: App
+12-08 06:10:17.677  2666  2666 D Capacitor: Registering plugin instance: Filesystem
+12-08 06:10:17.679  2666  2666 D Capacitor: Registering plugin instance: Share
+12-08 06:10:17.715  2666  2666 W Capacitor: Unable to read file at path public/plugins
+12-08 06:10:17.720  2666  2666 D Capacitor: Loading app at https://localhost
+12-08 06:10:17.771  2666  2666 D Capacitor: App started
+12-08 06:10:17.777  2666  2666 D Capacitor: App resumed
+12-08 06:10:20.589  2666  2666 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-08 06:10:20.606  2666  2666 V Capacitor: callback: 86260322, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-08 06:10:36.622  2666  2666 I Capacitor/Console: File:  - Line 334 - Msg: {"canGoBack":true}
+12-08 06:10:39.608  2666  2666 I Capacitor/Console: File:  - Line 334 - Msg: {"canGoBack":true}
+12-08 06:10:40.940  2666  2666 I Capacitor/Console: File:  - Line 334 - Msg: {"canGoBack":true}
+12-08 06:10:44.593  2666  2666 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-08 06:10:44.598  2666  2666 V Capacitor: callback: 86260323, pluginId: Filesystem, methodName: writeFile, methodData: {"path":"教課紀錄備份-2026-12-08.json","data":"{\n  \"app\": \"lesson-notebook\",\n  \"exportedAt\": \"2026-12-08T06:10:44.587Z\",\n  \"version\": 1,\n  \"students\": [\n    {\n      \"id\": \"fb42f178-06a2-400f-a8fa-886c0505145e\",\n      \"name\": \"測試學生\",\n      \"firstLesson\": \"\",\n      \"instruments\": \"\",\n      \"guitarStart\": \"\",\n      \"fee\": 800,\n      \"notes\": \"\",\n      \"archived\": false,\n      \"createdAt\": \"2026-12-08\"\n    }\n  ],\n  \"slots\": [\n    {\n      \"id\": \"303b4aff-b6c9-4676-8cc6-ac9a9043bb2a\",\n      \"studentId\": \"fb42f178-06a2-400f-a8fa-886c0505145e\",\n      \"weekday\": 1,\n      \"start\": \"19:00\",\n      \"end\": \"20:00\",\n      \"from\": \"2026-12-08\",\n      \"until\": null\n    }\n  ],\n  \"lessons\": []\n}","directory":"CACHE","encoding":"utf8"}
+12-08 06:10:44.662  2666  2666 I Capacitor/Console: File:  - Line 334 - Msg: {"uri":"file:///data/user/0/io.github.amperessr.lessonnotebook/cache/%E6%95%99%E8%AA%B2%E7%B4%80%E9%8C%84%E5%82%99%E4%BB%BD-2026-12-08.json"}
+12-08 06:10:44.663  2666  2666 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-08 06:10:44.663  2666  2666 V Capacitor: callback: 86260324, pluginId: Share, methodName: share, methodData: {"title":"教課紀錄備份-2026-12-08.json","files":["file:\/\/\/data\/user\/0\/io.github.amperessr.lessonnotebook\/cache\/%E6%95%99%E8%AA%B2%E7%B4%80%E9%8C%84%E5%82%99%E4%BB%BD-2026-12-08.json"],"dialogTitle":"儲存或分享備份檔"}
+12-08 06:10:44.837  2666  2666 D Capacitor: App paused
+12-08 06:10:50.788  2666  2666 D Capacitor: Unable to find a Capacitor plugin to handle requestCode, trying Cordova plugins 1051881398
+12-08 06:10:50.788  2666  2666 D Capacitor: Sending plugin error: {"save":false,"callbackId":"86260324","pluginId":"Share","methodName":"share","success":false,"error":{"message":"Share canceled"}}
+12-08 06:10:50.789  2666  2666 D Capacitor: App resumed
+12-08 06:10:50.809  2666  2666 E Capacitor/Console: File:  - Line 331 - Msg: [object Object]
+12-08 06:10:57.449  4375  4375 D Capacitor: Starting BridgeActivity
+12-08 06:10:57.490  4375  4375 D Capacitor: Registering plugin instance: CapacitorCookies
+12-08 06:10:57.499  4375  4375 D Capacitor: Registering plugin instance: WebView
+12-08 06:10:57.500  4375  4375 D Capacitor: Registering plugin instance: CapacitorHttp
+12-08 06:10:57.503  4375  4375 D Capacitor: Registering plugin instance: SystemBars
+12-08 06:10:57.504  4375  4375 D Capacitor: Registering plugin instance: App
+12-08 06:10:57.506  4375  4375 D Capacitor: Registering plugin instance: Filesystem
+12-08 06:10:57.509  4375  4375 D Capacitor: Registering plugin instance: Share
+12-08 06:10:57.562  4375  4375 W Capacitor: Unable to read file at path public/plugins
+12-08 06:10:57.569  4375  4375 D Capacitor: Loading app at https://localhost
+12-08 06:10:57.629  4375  4375 D Capacitor: App started
+12-08 06:10:57.637  4375  4375 D Capacitor: App resumed
+12-08 06:10:59.960  4375  4375 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-08 06:10:59.967  4375  4375 V Capacitor: callback: 56007614, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-08 06:11:06.308  4375  4375 I Capacitor/Console: File:  - Line 334 - Msg: {"canGoBack":false}
+12-08 06:11:06.311  4375  4375 I Capacitor/Console: File:  - Line 350 - Msg: [object Object]
+12-08 06:11:06.311  4375  4375 V Capacitor: callback: 56007615, pluginId: App, methodName: exitApp, methodData: {}
+12-08 06:11:06.313  4375  4375 I Capacitor/Console: File:  - Line 334 - Msg: undefined
+12-08 06:11:06.318  4375  4375 D Capacitor: App paused
+12-08 06:11:06.681  4375  4375 D Capacitor: App stopped
+12-08 06:11:06.790  4375  4375 D Capacitor: App destroyed
