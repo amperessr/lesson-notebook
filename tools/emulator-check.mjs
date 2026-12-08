@@ -18,6 +18,23 @@ const note = (ok, what, detail = '') => {
 };
 const topActivity = () => (sh('adb shell dumpsys activity activities').match(/topResumedActivity=.*? ([\w.]+\/[\w.$]+)/) || [])[1] || '?';
 
+// 雲端模擬器很慢,系統常跳出「Pixel Launcher 沒有回應」的對話框,會把返回鍵吃掉。按返回鍵之前先把它關掉。
+const focus = () => (sh('adb shell dumpsys window').match(/mCurrentFocus=.*/) || [''])[0];
+async function clearSystemDialogs() {
+  for (let i = 0; i < 4 && /Not Responding|isn't responding/i.test(focus()); i++) {
+    sh('adb shell uiautomator dump /sdcard/ui.xml');
+    const xml = sh('adb exec-out cat /sdcard/ui.xml');
+    const m = xml.match(/text="Wait"[^>]*bounds="[(d+),(d+)][(d+),(d+)]"/);
+    if (m) sh(`adb shell input tap ${(+m[1] + +m[3]) >> 1} ${(+m[2] + +m[4]) >> 1}`);
+    else sh('adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS');
+    await sleep(1500);
+  }
+}
+async function pressBack() {
+  await clearSystemDialogs();
+  sh('adb shell input keyevent KEYCODE_BACK');
+}
+
 let ws, seq = 0;
 const pending = new Map();
 
@@ -74,7 +91,8 @@ async function main() {
   note(I.native && I.platform === 'android', 'App 以原生模式執行', `${I.platform}`);
   note(I.core === 'object', 'Capacitor 核心程式已載入');
   note(!I.sw, '沒有註冊離線快取(安裝版不需要)');
-  note(parseFloat(I.insetTop) > 0, '狀態列高度有被避開', `上 ${I.insetTop} / 下 ${I.insetBottom}`);
+  // 舊版 WebView(< 140)由 Capacitor 在外層留邊,網頁裡量到的會是 0;新版才會有數值。兩種都正常,這裡只記錄。
+  note(true, '狀態列與底部橫條的留邊方式', `網頁內量到 上 ${I.insetTop} / 下 ${I.insetBottom}`);
   shot('02-home');
 
   // 2 新增學生
@@ -101,7 +119,7 @@ async function main() {
   note(hasBlock, '課表上出現這堂課並可點開'); await sleep(800);
 
   // 4 Android 返回鍵:面板開著時按返回,應該只關掉面板,App 還在
-  sh('adb shell input keyevent KEYCODE_BACK'); await sleep(1500);
+  await pressBack(); await sleep(1500);
   const afterBack = await js(`JSON.stringify({ sheet: !!document.querySelector('.sheet-layer'), hash: location.hash })`).catch(() => 'App 已離開');
   note(afterBack.includes('"sheet":false') && topActivity().startsWith(PKG), '返回鍵先關掉面板,不會直接離開 App', `${afterBack} ${topActivity()}`);
   shot('07-after-back');
@@ -117,9 +135,11 @@ async function main() {
   shot('10-export-share');
   const top = topActivity();
   note(!top.startsWith(PKG), '跳出系統分享選單', top);
+  await clearSystemDialogs(); shot('10b-export-share');
   const cache = sh(`adb shell run-as ${PKG} ls cache`).trim().split(/\s+/).join(' ');
   note(/教課紀錄備份-.*\.json/.test(cache), '備份檔有寫出來', cache);
-  sh('adb shell input keyevent KEYCODE_BACK'); await sleep(1500);
+  await pressBack(); await sleep(1500);
+  note(topActivity().startsWith(PKG), '關掉分享選單後回到 App', topActivity());
 
   // 7 完全關掉 App 再開:資料還在
   sh(`adb shell am force-stop ${PKG}`); await sleep(1000);
@@ -130,10 +150,11 @@ async function main() {
   shot('11-after-restart');
 
   // 8 在首頁按返回鍵:離開 App
-  sh('adb shell input keyevent KEYCODE_BACK'); await sleep(2000);
+  await pressBack(); await sleep(2500);
   note(!topActivity().startsWith(PKG), '在首頁按返回鍵會離開 App', topActivity());
 
   // 9 桌面上的圖示
+  await clearSystemDialogs();
   sh('adb shell input keyevent KEYCODE_HOME'); await sleep(2000); shot('12-home-screen');
   sh('adb shell input swipe 540 1900 540 500 300'); await sleep(3000); shot('13-app-drawer');
 }

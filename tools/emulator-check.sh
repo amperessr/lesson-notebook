@@ -7,6 +7,9 @@ PKG=io.github.amperessr.lessonnotebook
 OUT=out
 mkdir -p "$OUT"
 
+# 不要跳出「沒有回應」「已停止運作」的系統對話框
+adb shell settings put global hide_error_dialogs 1 || true
+
 adb install -r "$OUT/lesson-notebook-debug.apk" | tee -a "$OUT/steps.log"
 adb logcat -c
 
