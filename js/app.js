@@ -1,6 +1,6 @@
 // 進入點:分頁切換、重畫、離線支援。
 
-import { h, icon, bus } from './ui.js';
+import { h, icon, bus, closeSheet, navigate } from './ui.js';
 import { subscribe } from './store.js';
 import { weekView } from './views/week.js';
 import { studentsView, studentView } from './views/students.js';
@@ -79,11 +79,17 @@ if (!native && 'serviceWorker' in navigator) {
 }
 
 if (native) {
-  // Android 的返回鍵:有上一頁(或開著的面板)就返回,否則離開 App
+  // Android 的返回鍵:先關對話框或面板,再回上一層,已經在課表首頁才離開 App。
+  // (不依賴瀏覽紀錄能不能返回,那在 App 裡不一定準)
   const App = plugin('App');
-  App?.addListener?.('backButton', ({ canGoBack }) => {
-    if (canGoBack) history.back();
-    else App.exitApp();
+  App?.addListener?.('backButton', () => {
+    const dialog = document.querySelector('.dialog-backdrop');
+    if (dialog) return dialog.click();
+    if (document.querySelector('.sheet-layer')) return closeSheet();
+    const r = route();
+    if (r.name === 'student') return navigate('#/students');
+    if (r.name !== 'week') return navigate('#/week');
+    App.exitApp();
   });
 }
 // 請瀏覽器盡量不要自動清掉這個網站的資料

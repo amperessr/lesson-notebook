@@ -63,8 +63,9 @@ async function connect() {
 async function js(expression) {
   const id = ++seq;
   const reply = new Promise((res) => pending.set(id, res));
-  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true } }));
-  const msg = await reply;
+  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true, returnByValue: true, userGesture: true } }));
+  // App 被關掉時不會有回應,等 8 秒就放棄,免得整個測試卡住
+  const msg = await Promise.race([reply, sleep(8000).then(() => { throw new Error('App 沒有回應(可能已經離開)'); })]);
   if (msg.result?.exceptionDetails) throw new Error(msg.result.exceptionDetails.exception?.description || 'JS 錯誤');
   return msg.result?.result?.value;
 }
@@ -123,6 +124,14 @@ async function main() {
   const afterBack = await js(`JSON.stringify({ sheet: !!document.querySelector('.sheet-layer'), hash: location.hash })`).catch(() => 'App 已離開');
   note(afterBack.includes('"sheet":false') && topActivity().startsWith(PKG), '返回鍵先關掉面板,不會直接離開 App', `${afterBack} ${topActivity()}`);
   shot('07-after-back');
+
+  // 4b 返回鍵:學生檔案頁 → 學生列表 → 課表首頁
+  await js(`location.hash = '#/student/' + JSON.parse(localStorage.getItem('lesson-notebook/v1')).students[0].id`); await sleep(800);
+  await pressBack(); await sleep(1200);
+  const h1 = await js('location.hash').catch(() => 'App 已離開');
+  await pressBack(); await sleep(1200);
+  const h2 = await js('location.hash').catch(() => 'App 已離開');
+  note(h1 === '#/students' && h2 === '#/week', '返回鍵從學生檔案一層一層回到課表', `${h1} → ${h2}`);
 
   // 5 統計頁
   await js(`location.hash = '#/stats'`); await sleep(800); shot('08-stats');
