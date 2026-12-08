@@ -15,13 +15,22 @@
 |---|---|---|
 | 負責 | 所有功能、畫面、網頁程式、Android 版、網站上線 | **只負責把 iOS 版做出來** |
 | 可以改的檔案 | 除了 `ios/` 與 `handoff/from-mac.md` 以外的全部 | 只有 `ios/` 與 `handoff/from-mac.md` |
-| 推送 | `git push origin main main:gh-pages` | 只推 `main`,**不要動 `gh-pages`** |
+| 推送 | 只推 `main`(見下方「線上網頁版」) | 只推 `main`,**不要動 `gh-pages`** |
 
 使用者的要求:「要改東西都在 Windows 那邊改,Mac 對話只負責把 iOS 版做出來。」
 所以 Mac 對話即使發現網頁程式需要為 iOS 調整,也**不要自己改**,寫在 `handoff/from-mac.md` 請 Windows 對話處理。
 
 - 你在 **macOS** 上:先讀 `handoff/to-mac.md`,照裡面的步驟做。
 - 你在 **Windows** 上:開始工作前先 `git pull`,看 `handoff/from-mac.md` 有沒有新的回報或請求。
+
+## 線上網頁版:已經有人在用,不要動
+
+`gh-pages` 分支就是線上的網頁版(https://amperessr.github.io/lesson-notebook/),**已經有真實使用者在用**。
+使用者的要求(2026-12-08):「製作 Android 版和 iOS 版的時候,不要動到網頁版。」
+
+- 平常只推 `main`:`git push origin main`。`main` 是開發中的版本,Android / iOS 都從這裡打包。
+- **只有使用者明確說要更新網頁版時**,才推 `gh-pages`:`git push origin main:gh-pages`,而且推之前要先在本機確認網頁版正常。
+- 不要改資料的儲存位置或格式(localStorage 的 `lesson-notebook/v1`),那會影響現有使用者的資料。
 
 ## 共同規則
 
