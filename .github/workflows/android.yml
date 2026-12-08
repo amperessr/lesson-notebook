@@ -1,0 +1,92 @@
+# 在 GitHub 的雲端主機上建置 Android 測試版安裝檔,並在模擬器裡實際開啟截圖。
+# 結果(安裝檔、截圖、紀錄)會放到 ci-output 分支。
+name: Android 測試版
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'js/**'
+      - 'css/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.json'
+      - 'tools/build-www.mjs'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 安裝套件並同步到 Android 專案
+        run: |
+          npm ci
+          npm run sync
+
+      - name: 建置安裝檔
+        working-directory: android
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          mkdir -p ../out
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../out/build.log
+          cp app/build/outputs/apk/debug/app-debug.apk ../out/lesson-notebook-debug.apk
+
+      - name: 開啟模擬器加速
+        if: success()
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: 在模擬器裡安裝並截圖
+        if: success()
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: bash tools/emulator-check.sh
+
+      - name: 把結果放到 ci-output 分支
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          tail -c 20000 out/build.log > out/build-tail.log 2>/dev/null || true
+          rm -f out/build.log
+          echo "commit: $GITHUB_SHA" > out/README.txt
+          echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> out/README.txt
+          echo "status: ${{ job.status }}" >> out/README.txt
+          cd out
+          git init -q -b ci-output
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "建置結果 $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output

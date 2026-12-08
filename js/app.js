@@ -56,6 +56,7 @@ function render() {
   tabs.replaceChildren(...TABS.map(([name, label]) => h('a', {
     href: `#/${name}`,
     class: `tab${name === activeTab ? ' on' : ''}`,
+    'aria-label': label,
     'aria-current': name === activeTab ? 'page' : null,
   }, icon(name), h('span', {}, label))));
 }
@@ -71,8 +72,20 @@ const typing = () => main.contains(document.activeElement) && /^(TEXTAREA|INPUT|
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !typing()) render(); });
 setInterval(() => { if (!document.hidden && route().name === 'week' && !document.querySelector('.sheet-layer')) render(); }, 5 * 60 * 1000);
 
-if ('serviceWorker' in navigator) {
+// 安裝版(Android App)的檔案本來就在手機裡,不需要離線快取
+const native = !!window.Capacitor?.isNativePlatform?.();
+
+if (!native && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+if (native) {
+  // Android 的返回鍵:有上一頁(或開著的面板)就返回,否則離開 App
+  const App = window.Capacitor.Plugins?.App;
+  App?.addListener?.('backButton', ({ canGoBack }) => {
+    if (canGoBack) history.back();
+    else App.exitApp();
+  });
 }
 // 請瀏覽器盡量不要自動清掉這個網站的資料
 navigator.storage?.persist?.().catch(() => {});
