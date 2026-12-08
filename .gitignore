@@ -7,3 +7,6 @@ style-preview/
 # 套件與打包時產生的檔案,不需要進版本庫
 node_modules/
 www/
+
+# 從雲端下載回來的安裝檔與截圖
+build/
