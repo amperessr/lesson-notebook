@@ -41,6 +41,10 @@ adb shell dumpsys activity activities | grep -m1 "topResumedActivity\|mResumedAc
 tap_text "統計"; shot 06-stats
 tap_text "設定"; shot 07-settings
 
+# 4b 匯出備份:應該跳出系統的分享選單
+tap_text "匯出備份檔"; sleep 2; shot 07b-export-share
+adb shell input keyevent KEYCODE_BACK; sleep 2
+
 # 5 回到桌面,打開應用程式清單看圖示
 adb shell input keyevent KEYCODE_HOME; sleep 2
 adb shell input swipe 540 1900 540 500 300; sleep 3; shot 08-app-drawer

@@ -3,9 +3,22 @@
 import { h, confirmDialog, toast } from '../ui.js';
 import { getState, actions, exportJSON } from '../store.js';
 import * as D from '../dates.js';
+import { native, plugin } from '../native.js';
 
 async function exportBackup() {
   const name = `教課紀錄備份-${D.today()}.json`;
+  // App 裡不能像瀏覽器那樣直接下載:先寫成暫存檔,再開系統的分享選單(可存到檔案、雲端硬碟或傳給自己)
+  if (native) {
+    try {
+      const Filesystem = plugin('Filesystem');
+      const Share = plugin('Share');
+      const { uri } = await Filesystem.writeFile({ path: name, data: exportJSON(), directory: 'CACHE', encoding: 'utf8' });
+      await Share.share({ title: name, files: [uri], dialogTitle: '儲存或分享備份檔' });
+    } catch (err) {
+      if (!/cancel/i.test(String(err?.message || err))) toast('匯出失敗,請再試一次');
+    }
+    return;
+  }
   const file = new File([exportJSON()], name, { type: 'application/json' });
   // iPhone 上從主畫面開啟時無法直接下載檔案,改用系統的分享選單(可存到「檔案」)
   if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
@@ -68,14 +81,14 @@ export function settingsView() {
     h('section', { class: 'block' },
       h('div', { class: 'block-head' }, h('h2', {}, '備份')),
       h('p', { class: 'muted' },
-        `資料只存在這支裝置上(目前 ${s.students.length} 位學生、${s.lessons.length} 筆上課紀錄),不會上傳。換手機或清除瀏覽器資料前,請先匯出備份檔。`),
+        `資料只存在這支裝置上(目前 ${s.students.length} 位學生、${s.lessons.length} 筆上課紀錄),不會上傳。${native ? '換手機或移除 App 前' : '換手機或清除瀏覽器資料前'},請先匯出備份檔。`),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn primary', type: 'button', onclick: exportBackup }, '匯出備份檔'),
         h('button', { class: 'btn ghost', type: 'button', onclick: importBackup }, '從備份檔還原'),
       ),
     ),
 
-    h('section', { class: 'block' },
+    !native && h('section', { class: 'block' },
       h('div', { class: 'block-head' }, h('h2', {}, '加到手機主畫面'), installed ? h('span', { class: 'status st-attended' }, '已安裝') : null),
       h('ol', { class: 'steps' },
         h('li', {}, h('b', {}, 'iPhone:'), '用 Safari 開啟這個頁面 → 點下方的「分享」→「加入主畫面」。'),

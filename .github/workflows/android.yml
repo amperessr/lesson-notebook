@@ -14,6 +14,7 @@ on:
       - 'package-lock.json'
       - 'capacitor.config.json'
       - 'tools/build-www.mjs'
+      - 'tools/emulator-check.sh'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 

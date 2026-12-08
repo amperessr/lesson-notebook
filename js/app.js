@@ -6,6 +6,7 @@ import { weekView } from './views/week.js';
 import { studentsView, studentView } from './views/students.js';
 import { statsView } from './views/stats.js';
 import { settingsView } from './views/settings.js';
+import { native, plugin } from './native.js';
 
 const main = document.getElementById('main');
 const tabs = document.getElementById('tabs');
@@ -72,16 +73,14 @@ const typing = () => main.contains(document.activeElement) && /^(TEXTAREA|INPUT|
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !typing()) render(); });
 setInterval(() => { if (!document.hidden && route().name === 'week' && !document.querySelector('.sheet-layer')) render(); }, 5 * 60 * 1000);
 
-// 安裝版(Android App)的檔案本來就在手機裡,不需要離線快取
-const native = !!window.Capacitor?.isNativePlatform?.();
-
+// 安裝版的檔案本來就在手機裡,不需要離線快取
 if (!native && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
 if (native) {
   // Android 的返回鍵:有上一頁(或開著的面板)就返回,否則離開 App
-  const App = window.Capacitor.Plugins?.App;
+  const App = plugin('App');
   App?.addListener?.('backButton', ({ canGoBack }) => {
     if (canGoBack) history.back();
     else App.exitApp();

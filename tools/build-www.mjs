@@ -23,6 +23,10 @@ html = html
   .replace(/^\s*<link rel="manifest"[^>]*>\r?\n/m, '')
   .replace(/^\s*<link rel="apple-touch-icon"[^>]*>\r?\n/m, '')
   .replace(/^\s*<meta name="(?:mobile-web-app-capable|apple-mobile-web-app-[a-z-]+)"[^>]*>\r?\n/gm, '');
+// 原生外掛(返回鍵、分享備份檔)需要 Capacitor 的核心程式,要在 App 自己的程式之前載入
+await cp(path.join(root, 'node_modules', '@capacitor', 'core', 'dist', 'capacitor.js'), path.join(out, 'capacitor.js'));
+if (!html.includes('<script type="module" src="js/app.js">')) throw new Error('index.html 裡找不到 js/app.js 的載入位置');
+html = html.replace('<script type="module" src="js/app.js">', '<script src="capacitor.js"></script>\n  <script type="module" src="js/app.js">');
 await writeFile(path.join(out, 'index.html'), html);
 
 console.log('www/ 已更新');
